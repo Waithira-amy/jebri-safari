@@ -1,21 +1,16 @@
-// src/components/three/SoftLayersWrapper.tsx
+// src/components/three/SoftLayersScene.tsx
 "use client";
 
-import dynamic from "next/dynamic";
+import React from "react";
 
-const SoftLayersScene = dynamic(() => import("./SoftLayersScene"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-[420px] w-full items-center justify-center sm:h-[520px] lg:h-[580px]">
-      <div className="h-48 w-64 animate-pulse rounded-3xl bg-black/5" />
+export interface SoftLayersSceneProps {
+  crazyMode?: boolean;
+}
+
+export default function SoftLayersScene({ crazyMode = false }: SoftLayersSceneProps) {
+  return (
+    <div data-crazy-mode={crazyMode ? "true" : "false"}>
+      {/* your existing scene content */}
     </div>
-  ),
-});
-
-export default function SoftLayersWrapper({
-  crazyMode,
-}: {
-  crazyMode: boolean;
-}) {
-  return <SoftLayersScene crazyMode={crazyMode} />;
+  );
 }
