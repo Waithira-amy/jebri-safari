@@ -1,7 +1,7 @@
 // src/app/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, Compass, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -17,25 +17,21 @@ import Footer from "@/components/layout/Footer";
 const HERO_SCENES = [
   {
     id: "acacia-sunset",
-    label: "Golden Savannah",
     url: "/images/hero-acacia-sunset.jpg",
     alt: "Solitary flat-topped acacia tree silhouetted on the East African savannah at golden sunset",
   },
   {
     id: "leopard",
-    label: "Leopard Dusk",
     url: "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=2000&q=90",
     alt: "Close-up leopard resting on a tree branch at dusk",
   },
   {
     id: "elephant",
-    label: "Savannah Giants",
     url: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=2000&q=90",
     alt: "African elephant walking through tall savanna grass and acacia trees",
   },
   {
     id: "lion",
-    label: "Golden Hour Lion",
     url: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=2000&q=90",
     alt: "Golden hour backlit lion walking across the savanna",
   },
@@ -65,6 +61,13 @@ export default function JebriSafarisPage() {
   const [contactMessage, setContactMessage] = useState("");
   const [contactSubmitting, setContactSubmitting] = useState(false);
   const [contactError, setContactError] = useState("");
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, []);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -124,14 +127,14 @@ export default function JebriSafarisPage() {
         }}
       />
 
-      {/* ================= FULL-BLEED HERO WITH SMOOTH TRANSITIONS ================= */}
-      <div className="relative -mt-[72px] flex min-h-screen flex-col justify-between overflow-hidden bg-[#111613] pt-[72px] pb-8 text-white">
+      {/* ================= FULL-BLEED HERO WITH AUTOMATIC TRANSITIONS ================= */}
+      <div className="relative -mt-[72px] flex min-h-screen flex-col justify-center overflow-hidden bg-[#111613] pt-[72px] pb-8 text-white">
         {HERO_SCENES.map((scene, idx) => {
           const isActive = idx === activeSceneIndex;
           return (
             <div
               key={scene.id}
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${
                 isActive ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -155,9 +158,8 @@ export default function JebriSafarisPage() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75"
         />
 
-        <section className="relative z-20 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-8">
+        <section className="relative z-20 mx-auto w-full max-w-6xl px-4 py-12 sm:px-8">
           <div className="max-w-2xl">
-            {/* Warm gold accent rule matching Venture Kenya hero */}
             <div
               aria-hidden="true"
               className="mb-5 h-[2px] w-8 rounded-full bg-[#E5B887]"
@@ -197,29 +199,6 @@ export default function JebriSafarisPage() {
             </div>
           </div>
         </section>
-
-        {/* Subtle Scene Transition Switcher (replaces slideshow dots) */}
-        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <div className="flex flex-wrap items-center gap-2">
-            {HERO_SCENES.map((scene, idx) => {
-              const isActive = idx === activeSceneIndex;
-              return (
-                <button
-                  key={scene.id}
-                  type="button"
-                  onClick={() => setActiveSceneIndex(idx)}
-                  className={`rounded-full border px-3 py-1 text-[10px] font-medium tracking-wider uppercase backdrop-blur-md transition-all duration-300 ${
-                    isActive
-                      ? "border-[#E5B887] bg-black/60 text-[#E5B887]"
-                      : "border-white/15 bg-black/30 text-white/65 hover:border-white/40 hover:text-white"
-                  }`}
-                >
-                  {scene.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </div>
 
       {/* ================= SAFARI PACKAGES SECTION ================= */}
