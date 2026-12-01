@@ -10,9 +10,9 @@ const WHATSAPP_MESSAGE =
 const WHATSAPP_CONTACTS = [
   {
     id: "kenya",
-    region: "Kenya Desk",
-    displayNumber: "+254 767 877 108",
-    href: `https://wa.me/254767877108?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
+    region: "Tanzania Desk",
+    displayNumber: "+255 767 877 108",
+    href: `https://wa.me/255767877108?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`,
   },
   {
     id: "tanzania",
