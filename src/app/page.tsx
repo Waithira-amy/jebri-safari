@@ -41,6 +41,10 @@ const CURRENCIES = [
   { label: "USD $", symbol: "$", rate: 1 },
   { label: "EUR €", symbol: "€", rate: 0.92 },
   { label: "KES", symbol: "KES ", rate: 129 },
+  { label: "GBP £", symbol: "£", rate: 0.7645 },
+  { label: "AUD A$", symbol: "A$", rate: 1.5049 },
+  { label: "CAD C$", symbol: "C$", rate: 1.426 },
+  { label: "TZS", symbol: "TZS ", rate: 2692.74 },
 ] as const;
 
 export default function JebriSafarisPage() {
