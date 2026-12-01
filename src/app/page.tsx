@@ -65,7 +65,7 @@ export default function JebriSafarisPage() {
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveSceneIndex((prev) => (prev + 1) % HERO_SCENES.length);
-    }, 6000);
+    }, 3500);
     return () => clearInterval(interval);
   }, []);
 
@@ -134,14 +134,14 @@ export default function JebriSafarisPage() {
           return (
             <div
               key={scene.id}
-              className={`pointer-events-none absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-[900ms] ease-in-out ${
                 isActive ? "opacity-100" : "opacity-0"
               }`}
             >
               <img
                 src={scene.url}
                 alt={scene.alt}
-                className={`h-full w-full object-cover object-center transition-transform duration-[9000ms] ease-out ${
+                className={`h-full w-full object-cover object-center transition-transform duration-[5000ms] ease-out ${
                   isActive ? "scale-105" : "scale-100"
                 }`}
               />
