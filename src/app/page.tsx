@@ -1,7 +1,7 @@
 // src/app/page.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, Compass, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -56,18 +56,52 @@ export default function JebriSafarisPage() {
   // Quick Contact Modal State
   const [contactOpen, setContactOpen] = useState(false);
   const [contactSent, setContactSent] = useState(false);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactSubmitting(true);
+    setContactError("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: contactName,
+          email: contactEmail,
+          message: contactMessage,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not send your message.");
+      }
+
+      setContactSent(true);
+      setContactName("");
+      setContactEmail("");
+      setContactMessage("");
+    } catch (err) {
+      setContactError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong sending your message."
+      );
+    } finally {
+      setContactSubmitting(false);
     }
   };
 
@@ -81,26 +115,30 @@ export default function JebriSafarisPage() {
         onOpenTripPlanner={() => router.push("/book")}
         onOpenContact={() => {
           setContactSent(false);
+          setContactError("");
           setContactOpen(true);
         }}
       />
 
-      {/* ================= FULL-BLEED HERO SLIDESHOW ================= */}
+      {/* ================= FULL-BLEED HERO BACKGROUND TRANSITIONS ================= */}
       <div className="relative -mt-[72px] flex min-h-screen flex-col justify-between overflow-hidden bg-[#111613] pt-[72px] pb-8 text-white">
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === currentSlide ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <img
-              src={slide.url}
-              alt={slide.alt}
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === currentSlide;
+          return (
+            <div
+              key={slide.id}
+              className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-1000 ease-out ${
+                isActive ? "scale-100 opacity-100" : "scale-105 opacity-0"
+              }`}
+            >
+              <img
+                src={slide.url}
+                alt={slide.alt}
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          );
+        })}
 
         <div
           aria-hidden="true"
@@ -154,7 +192,7 @@ export default function JebriSafarisPage() {
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Show ${slide.alt}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
                   idx === currentSlide
                     ? "w-6 bg-[#EEFA6E]"
                     : "w-1.5 bg-white/50 hover:bg-white/80"
@@ -184,6 +222,7 @@ export default function JebriSafarisPage() {
         }
         onContact={() => {
           setContactSent(false);
+          setContactError("");
           setContactOpen(true);
         }}
       />
@@ -257,6 +296,7 @@ export default function JebriSafarisPage() {
         onOpenTripPlanner={() => router.push("/book")}
         onOpenContact={() => {
           setContactSent(false);
+          setContactError("");
           setContactOpen(true);
         }}
       />
@@ -299,36 +339,44 @@ export default function JebriSafarisPage() {
                   Have a quick question before planning your trip? Send us a
                   note below.
                 </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setContactSent(true);
-                  }}
-                  className="mt-4 space-y-3"
-                >
+                <form onSubmit={handleContactSubmit} className="mt-4 space-y-3">
                   <input
                     type="text"
                     required
+                    value={contactName}
+                    onChange={(e) => setContactName(e.target.value)}
                     placeholder="Your Full Name"
                     className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#EEFA6E]"
                   />
                   <input
                     type="email"
                     required
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
                     placeholder="Email Address"
                     className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#EEFA6E]"
                   />
                   <textarea
                     rows={3}
                     required
+                    value={contactMessage}
+                    onChange={(e) => setContactMessage(e.target.value)}
                     placeholder="How can we help?"
                     className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 outline-none focus:border-[#EEFA6E]"
                   />
+
+                  {contactError && (
+                    <p className="text-[11px] font-medium text-red-400">
+                      {contactError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="w-full rounded-full bg-[#EEFA6E] py-2.5 text-xs font-semibold text-[#18181A] transition hover:opacity-90"
+                    disabled={contactSubmitting}
+                    className="w-full rounded-full bg-[#EEFA6E] py-2.5 text-xs font-semibold text-[#18181A] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Send Message
+                    {contactSubmitting ? "Sending..." : "Send Message"}
                   </button>
                 </form>
               </div>

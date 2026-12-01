@@ -32,13 +32,15 @@ const CURRENCIES = [
   { label: "USD $", symbol: "$", rate: 1 },
   { label: "EUR €", symbol: "€", rate: 0.92 },
   { label: "KES", symbol: "KES ", rate: 129 },
+  { label: "GBP £", symbol: "£", rate: 0.7645 },
+  { label: "AUD A$", symbol: "A$", rate: 1.5049 },
+  { label: "CAD C$", symbol: "C$", rate: 1.426 },
+  { label: "TZS", symbol: "TZS ", rate: 2692.74 },
 ] as const;
 
-const WHATSAPP_NUMBER = "255657253723";
+const WHATSAPP_NUMBER = "255787996608";
 
-// Swap with a local path like "/images/safari-hero.jpg" if preferred
-const PAGE_BACKGROUND_IMAGE =
-  "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=2200&q=85";
+const PAGE_BACKGROUND_IMAGE = "/images/hero-acacia-sunset.jpg";
 
 function BookingFormContent() {
   const searchParams = useSearchParams();
@@ -50,7 +52,7 @@ function BookingFormContent() {
   const [currencyIndex, setCurrencyIndex] = useState(0);
   const currency = CURRENCIES[currencyIndex];
 
-  // Active Step (1..4) — only one step displays at a time
+  // Active Step (1..4)
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
   const [stepError, setStepError] = useState<string>("");
 
@@ -62,7 +64,7 @@ function BookingFormContent() {
     initialCustomTitle || ""
   );
 
-  // Step 02: Activities Selection (must select at least 1 option)
+  // Step 02: Activities Selection
   const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>(
     initialActivityId ? [initialActivityId] : []
   );
@@ -78,12 +80,15 @@ function BookingFormContent() {
     initialTierParam || ""
   );
 
-  // Step 04: Contact Details & Final Summary
+  // Step 04: Contact Details & Database Submission State
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneWhatsapp, setPhoneWhatsapp] = useState("");
   const [budgetPerPerson, setBudgetPerPerson] = useState("");
   const [specialNotes, setSpecialNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [bookingRef, setBookingRef] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
 
   // Pre-fill custom tour if ?custom=... was passed in URL
@@ -119,7 +124,7 @@ function BookingFormContent() {
     }
   }, [startDate, endDate]);
 
-  // Step Completion Guards — every step requires choosing an option before advancing
+  // Step Completion Guards
   const isStep1Complete = useMemo(() => {
     if (!selectedTourId) return false;
     if (selectedTourId === "custom") {
@@ -255,6 +260,65 @@ function BookingFormContent() {
     if (stepError) setStepError("");
   };
 
+  const handleFinalizeBooking = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tourId: selectedTour ? selectedTour.id : "custom",
+          tourName: selectedTour ? selectedTour.name : customRouteTitle,
+          isCustomTour: !selectedTour,
+          activities: chosenActivities.map((a) => ({
+            id: a.id,
+            title: a.title,
+            priceUsd: a.priceUsd,
+            priceLabel: a.priceLabel,
+          })),
+          startDate,
+          endDate,
+          flightDate: flightDate || null,
+          travelers: pricing.safeTravelers,
+          tripLengthDays,
+          countryFrom,
+          accommodationTier,
+          fullName,
+          email,
+          phoneWhatsapp,
+          budgetPerPerson: budgetPerPerson || null,
+          specialNotes: specialNotes || null,
+          currencyCode: currency.label.split(" ")[0],
+          pkgPerPersonUsd: pricing.pkgPerPerson,
+          pkgGroupTotalUsd: pricing.pkgGroupTotal,
+          activitiesPerPersonUsd: pricing.perPersonActivitiesUnit,
+          activitiesGroupTotalUsd: pricing.perPersonActivitiesTotal,
+          estimatedGroupTotalUsd: pricing.estimatedGroupTotal,
+          hasCustomQuoteActivity: pricing.hasCustomQuoteActivity,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Could not save your safari plan.");
+      }
+
+      setBookingRef(data.booking.referenceCode);
+      setConfirmed(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong saving your plan."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const buildPlainTextSummary = () => {
     const tourLines = selectedTour
       ? `Tours (1)\n- ${selectedTour.name} (${selectedTour.daysNumber} days · ${formatAmount(
@@ -280,6 +344,7 @@ function BookingFormContent() {
 
     return [
       "Your plan summary",
+      ...(bookingRef ? [`Reference Code: ${bookingRef}`] : []),
       "",
       tourLines,
       "",
@@ -328,7 +393,7 @@ function BookingFormContent() {
     const link = document.createElement("a");
     link.href = url;
     link.download = `Jebri-Safaris-Plan-${
-      fullName ? fullName.replace(/\s+/g, "-") : "Summary"
+      bookingRef || (fullName ? fullName.replace(/\s+/g, "-") : "Summary")
     }.txt`;
     document.body.appendChild(link);
     link.click();
@@ -347,7 +412,9 @@ function BookingFormContent() {
 
   const handleSendEmail = () => {
     const subject = encodeURIComponent(
-      `Your Jebri Safaris Plan Summary (${tripLengthDays} Days · ${pricing.safeTravelers} Travelers)`
+      `Your Jebri Safaris Plan Summary${
+        bookingRef ? ` [${bookingRef}]` : ""
+      } (${tripLengthDays} Days · ${pricing.safeTravelers} Travelers)`
     );
     const body = encodeURIComponent(buildPlainTextSummary());
     const recipient = email.trim() || "info@jebrisafaris.com";
@@ -380,7 +447,6 @@ function BookingFormContent() {
           alt=""
           className="h-full w-full object-cover object-center"
         />
-        {/* Soft warm-cream scrim so the landscape peeks through without hurting contrast */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#FAF8F4]/78 via-[#FAF8F4]/84 to-[#FAF8F4]/92 backdrop-blur-[2px]" />
       </div>
 
@@ -460,7 +526,6 @@ function BookingFormContent() {
 
         {/* ================= WHITE GRID CONTAINER ================= */}
         <section className="relative mt-3.5 overflow-hidden rounded-[28px] border border-black/10 bg-white/95 p-5 text-[#18181A] shadow-[0_24px_60px_-20px_rgba(24,24,26,0.22)] backdrop-blur-md sm:p-7">
-          {/* Top Header & Step Progress Strip inside White Grid */}
           <div className="relative border-b border-black/10 pb-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
@@ -692,7 +757,7 @@ function BookingFormContent() {
             </div>
           )}
 
-          {/* ================= STEP 02 ONLY: ACTIVITIES FROM ActivitiesSection ================= */}
+          {/* ================= STEP 02 ONLY: ACTIVITIES ================= */}
           {currentStep === 2 && (
             <div className="mt-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 bg-[#FAF8F4] px-4 py-3 text-xs">
@@ -948,10 +1013,7 @@ function BookingFormContent() {
             <div className="mt-5 space-y-5">
               {/* Contact Form */}
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setConfirmed(true);
-                }}
+                onSubmit={handleFinalizeBooking}
                 className="space-y-3.5 rounded-2xl border border-black/10 bg-[#FAF8F4] p-4 sm:p-5"
               >
                 <div className="flex items-center justify-between">
@@ -1034,11 +1096,24 @@ function BookingFormContent() {
                   />
                 </div>
 
+                {submitError && (
+                  <div className="rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                    {submitError}
+                  </div>
+                )}
+
                 {confirmed ? (
-                  <div className="space-y-1 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900">
-                    <div className="flex items-center gap-2 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-                      <span>Your safari plan is finalized!</span>
+                  <div className="space-y-1.5 rounded-xl border border-emerald-300 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+                    <div className="flex items-center justify-between gap-2 font-semibold">
+                      <span className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                        <span>Your safari plan is saved & finalized!</span>
+                      </span>
+                      {bookingRef && (
+                        <span className="rounded-md bg-emerald-900/10 px-2 py-0.5 font-mono text-[10.5px] font-bold text-emerald-950">
+                          {bookingRef}
+                        </span>
+                      )}
                     </div>
                     <p className="text-[11px] text-emerald-800">
                       Send your summary to WhatsApp, send it by email, or
@@ -1048,9 +1123,12 @@ function BookingFormContent() {
                 ) : (
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-[#18181A] py-2.5 text-xs font-bold tracking-wider text-white uppercase shadow-xs transition hover:bg-neutral-800"
+                    disabled={submitting}
+                    className="w-full rounded-xl bg-[#18181A] py-2.5 text-xs font-bold tracking-wider text-white uppercase shadow-xs transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Finalize My Safari Plan
+                    {submitting
+                      ? "Saving Safari Plan..."
+                      : "Finalize My Safari Plan"}
                   </button>
                 )}
               </form>
