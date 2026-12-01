@@ -1,7 +1,7 @@
 // src/app/page.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ChevronRight, Compass, X } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
@@ -57,13 +57,6 @@ export default function JebriSafarisPage() {
   const [contactOpen, setContactOpen] = useState(false);
   const [contactSent, setContactSent] = useState(false);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
-
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
@@ -85,22 +78,25 @@ export default function JebriSafarisPage() {
         }}
       />
 
-      {/* ================= FULL-BLEED HERO SLIDESHOW ================= */}
+      {/* ================= FULL-BLEED HERO BACKGROUND TRANSITIONS ================= */}
       <div className="relative -mt-[72px] flex min-h-screen flex-col justify-between overflow-hidden bg-[#111613] pt-[72px] pb-8 text-white">
-        {HERO_SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === currentSlide ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <img
-              src={slide.url}
-              alt={slide.alt}
-              className="h-full w-full object-cover object-center"
-            />
-          </div>
-        ))}
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === currentSlide;
+          return (
+            <div
+              key={slide.id}
+              className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-1000 ease-out ${
+                isActive ? "scale-100 opacity-100" : "scale-105 opacity-0"
+              }`}
+            >
+              <img
+                src={slide.url}
+                alt={slide.alt}
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          );
+        })}
 
         <div
           aria-hidden="true"
@@ -154,7 +150,7 @@ export default function JebriSafarisPage() {
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Show ${slide.alt}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
                   idx === currentSlide
                     ? "w-6 bg-[#EEFA6E]"
                     : "w-1.5 bg-white/50 hover:bg-white/80"
