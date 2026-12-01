@@ -14,24 +14,28 @@ import MeetTheGuidesSection from "@/components/sections/MeetTheGuidesSection";
 import ClientReviewsSection from "@/components/sections/ClientReviewsSection";
 import Footer from "@/components/layout/Footer";
 
-const HERO_SLIDES = [
+const HERO_SCENES = [
   {
     id: "acacia-sunset",
+    label: "Golden Savannah",
     url: "/images/hero-acacia-sunset.jpg",
     alt: "Solitary flat-topped acacia tree silhouetted on the East African savannah at golden sunset",
   },
   {
     id: "leopard",
+    label: "Leopard Dusk",
     url: "https://images.unsplash.com/photo-1456926631375-92c8ce872def?auto=format&fit=crop&w=2000&q=90",
     alt: "Close-up leopard resting on a tree branch at dusk",
   },
   {
     id: "elephant",
+    label: "Savannah Giants",
     url: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=2000&q=90",
     alt: "African elephant walking through tall savanna grass and acacia trees",
   },
   {
     id: "lion",
+    label: "Golden Hour Lion",
     url: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=2000&q=90",
     alt: "Golden hour backlit lion walking across the savanna",
   },
@@ -51,7 +55,7 @@ export default function JebriSafarisPage() {
   const router = useRouter();
   const [currencyIndex, setCurrencyIndex] = useState(0);
   const currency = CURRENCIES[currencyIndex];
-  const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
 
   // Quick Contact Modal State
   const [contactOpen, setContactOpen] = useState(false);
@@ -120,21 +124,23 @@ export default function JebriSafarisPage() {
         }}
       />
 
-      {/* ================= FULL-BLEED HERO BACKGROUND TRANSITIONS ================= */}
+      {/* ================= FULL-BLEED HERO WITH SMOOTH TRANSITIONS ================= */}
       <div className="relative -mt-[72px] flex min-h-screen flex-col justify-between overflow-hidden bg-[#111613] pt-[72px] pb-8 text-white">
-        {HERO_SLIDES.map((slide, idx) => {
-          const isActive = idx === currentSlide;
+        {HERO_SCENES.map((scene, idx) => {
+          const isActive = idx === activeSceneIndex;
           return (
             <div
-              key={slide.id}
-              className={`pointer-events-none absolute inset-0 transition-[opacity,transform] duration-1000 ease-out ${
-                isActive ? "scale-100 opacity-100" : "scale-105 opacity-0"
+              key={scene.id}
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
+                isActive ? "opacity-100" : "opacity-0"
               }`}
             >
               <img
-                src={slide.url}
-                alt={slide.alt}
-                className="h-full w-full object-cover object-center"
+                src={scene.url}
+                alt={scene.alt}
+                className={`h-full w-full object-cover object-center transition-transform duration-[9000ms] ease-out ${
+                  isActive ? "scale-105" : "scale-100"
+                }`}
               />
             </div>
           );
@@ -142,26 +148,34 @@ export default function JebriSafarisPage() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-black/25"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/75"
         />
 
         <section className="relative z-20 mx-auto my-auto w-full max-w-6xl px-4 py-12 sm:px-8">
-          <div className="max-w-xl">
-            <h1 className="text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-white drop-shadow-sm sm:text-5xl lg:text-[58px]">
+          <div className="max-w-2xl">
+            {/* Warm gold accent rule matching Venture Kenya hero */}
+            <div
+              aria-hidden="true"
+              className="mb-5 h-[2px] w-8 rounded-full bg-[#E5B887]"
+            />
+
+            <h1 className="font-serif text-4xl font-bold leading-[1.04] tracking-[-0.02em] text-white drop-shadow-sm sm:text-6xl lg:text-[68px]">
               Welcome to
-              <span className="mt-0.5 block">Jebri Safaris</span>
+              <span className="mt-1 block italic font-normal text-[#E5B887]">
+                Jebri Safaris.
+              </span>
             </h1>
 
-            <p className="mt-3.5 max-w-md text-xs leading-relaxed text-neutral-200 sm:text-sm">
+            <p className="mt-4 max-w-md text-xs leading-relaxed text-neutral-200 sm:text-sm">
               Wildlife safaris, cultural journeys, and conservation-led
               experiences across Tanzania and Kenya.
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href="#services"
                 className="group inline-flex items-center gap-2 rounded-full bg-[#EEFA6E] py-2 pl-2.5 pr-5 text-[11px] font-semibold text-[#18181A] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.5)] transition duration-200 hover:-translate-y-0.5 hover:bg-white"
@@ -175,30 +189,35 @@ export default function JebriSafarisPage() {
               <button
                 type="button"
                 onClick={() => router.push("/book")}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-[11px] font-semibold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#EEFA6E] hover:bg-black/55 hover:text-[#EEFA6E]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-[11px] font-semibold text-white backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-[#E5B887] hover:bg-black/55 hover:text-[#E5B887]"
               >
-                <Compass className="h-3.5 w-3.5 text-[#EEFA6E]" />
+                <Compass className="h-3.5 w-3.5 text-[#E5B887]" />
                 Build Your Custom Trip
               </button>
             </div>
           </div>
         </section>
 
+        {/* Subtle Scene Transition Switcher (replaces slideshow dots) */}
         <div className="relative z-20 mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <div className="flex items-center justify-center gap-2">
-            {HERO_SLIDES.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setCurrentSlide(idx)}
-                aria-label={`Show ${slide.alt}`}
-                className={`h-1.5 rounded-full transition-all duration-500 ease-out ${
-                  idx === currentSlide
-                    ? "w-6 bg-[#EEFA6E]"
-                    : "w-1.5 bg-white/50 hover:bg-white/80"
-                }`}
-              />
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {HERO_SCENES.map((scene, idx) => {
+              const isActive = idx === activeSceneIndex;
+              return (
+                <button
+                  key={scene.id}
+                  type="button"
+                  onClick={() => setActiveSceneIndex(idx)}
+                  className={`rounded-full border px-3 py-1 text-[10px] font-medium tracking-wider uppercase backdrop-blur-md transition-all duration-300 ${
+                    isActive
+                      ? "border-[#E5B887] bg-black/60 text-[#E5B887]"
+                      : "border-white/15 bg-black/30 text-white/65 hover:border-white/40 hover:text-white"
+                  }`}
+                >
+                  {scene.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
