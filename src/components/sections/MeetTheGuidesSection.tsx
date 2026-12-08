@@ -27,6 +27,7 @@ const SAFARI_GUIDES: SafariGuide[] = [
     firstName: "Joshua",
     role: "Co-Founder & Lead Expedition Planner",
     experienceBadge: "8+ Years in African Wilderness",
+    languages: ["English", "Swahili"],
     bio: "Passionate wildlife conservationist and logistics architect. Joshua designs custom routes ensuring travelers maximize wildlife hours and avoid mass-tourism bottlenecks.",
     
   },
@@ -36,6 +37,7 @@ const SAFARI_GUIDES: SafariGuide[] = [
     firstName: "Lowasa",
     role: "Co-Founder | Jebri Safaris",
     experienceBadge: "12+ Years in Northern Circuit",
+    languages: ["English", "Swahili"],
     bio: "Where wild dreams meet distant horizons; building a legacy, one journey at a time. 🌍Born with dreams beyond the horizon, destined to leave footprints where the wild still whispers.",
     
   },
